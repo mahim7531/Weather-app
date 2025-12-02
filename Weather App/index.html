@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      transition: background-color 0.5s ease;
+    }
+    .container {
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .weather-info {
+      margin-top: 20px;
+    }
+    .weather-info img {
+      width: 100px;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button id="getWeatherBtn">Get Weather</button>
+
+    <div class="weather-info" id="weatherInfo"></div>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <script>
+    const apiKey = 'YOUR_API_KEY_HERE'; // <-- OpenWeatherMap API key
+
+    const cityInput = document.getElementById('cityInput');
+    const getWeatherBtn = document.getElementById('getWeatherBtn');
+    const weatherInfo = document.getElementById('weatherInfo');
+    const errorMsg = document.getElementById('errorMsg');
+
+    getWeatherBtn.addEventListener('click', () => {
+      const city = cityInput.value.trim();
+      if (!city) return;
+
+      weatherInfo.innerHTML = 'Loading...';
+      errorMsg.textContent = '';
+      document.body.style.backgroundColor = '#f0f0f0';
+
+      fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.cod !== 200) {
+            weatherInfo.innerHTML = '';
+            errorMsg.textContent = data.message;
+            return;
+          }
+
+          const temp = data.main.temp;
+          const desc = data.weather[0].description;
+          const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+          const mainWeather = data.weather[0].main.toLowerCase();
+
+          // Background color based on weather
+          let bgColor = '#f0f0f0';
+          if (mainWeather.includes('cloud')) bgColor = '#b0c4de';
+          else if (mainWeather.includes('rain')) bgColor = '#87cefa';
+          else if (mainWeather.includes('sun') || mainWeather.includes('clear')) bgColor = '#ffe066';
+          else if (mainWeather.includes('snow')) bgColor = '#f0f8ff';
+          document.body.style.backgroundColor = bgColor;
+
+          weatherInfo.innerHTML = `
+            <h2>${data.name}</h2>
+            <p>${desc}</p>
+            <p><strong>${temp} °C</strong></p>
+            <img src="${icon}" alt="${desc}" />
+          `;
+        })
+        .catch(err => {
+          weatherInfo.innerHTML = '';
+          errorMsg.textContent = 'Failed to fetch weather';
+          console.error(err);
+        });
+    });
+  </script>
+</body>
+</html>
